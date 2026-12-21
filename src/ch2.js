@@ -26,10 +26,10 @@ const OWEN_LETTER = {
 ITEMS.sticker.read = () => { say(`<div class="note">A little red dragon and numbers: <b>53.13 N, 4.41 W</b></div>`); if(!F("c2_coord")) later(() => cadi("Das sind Koordinaten! Gib sie in dein Tablet ein: <b>use tablet</b>"), 700); };
 ITEMS.bottle.read = () => readOwen();
 ITEMS.bottle.open = () => readOwen();
-ITEMS.receipt.read = () => { say(`<div class="note"><b>QUAY CAFÉ · CONWY</b><br>1 × tea · 1 × Welsh cake<br>Thursday, 4:15 pm<br><i>Thank you – croeso!</i></div>`); if(!F("c2_receipt_read")){ setF("c2_receipt_read"); later(c2End, 1000); } };
+ITEMS.receipt.read = () => { say(`<div class="note"><b>QUAY CAFÉ · CONWY</b><br>1 × tea · 1 × Welsh cake<br>Thursday, 4:15 pm<br><i>Thank you – croeso!</i></div>`); if(!F("c2_receipt_read")){ setF("c2_receipt_read"); askEnd(1000); } };
 
 CH.push({
-  id:2, short:"2 · Menai & Anglesey", title:"Chapter 2 · The Message in the Bottle", place:"Menai Bridge", img:"h05-menai-bridge", start:"bridge",
+  id:2, endFlag:"c2_receipt_read", finish:() => c2End(), short:"2 · Menai & Anglesey", title:"Chapter 2 · The Message in the Bottle", place:"Menai Bridge", img:"h05-menai-bridge", start:"bridge",
   intro:[
     ["control", "Good morning, Agent P. Your report was very helpful. Today your class goes to the island of <b>Anglesey</b>."],
     ["control", "Remember Red Dragon's card: <i>Follow the iron chains that cross the water.</i> The class bus stops at the Menai Suspension Bridge first. Keep your eyes open!"],

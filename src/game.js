@@ -138,6 +138,7 @@ function command(raw, viaButton){
   if(G.busy) return;
   const text = String(raw || "").trim(); if(!text) return;
   out("cmd", text);
+  if(endWaiting()){ sys("📡 Control wartet noch auf deinen Bericht. Weiter geht's!"); askEnd(600); return; }
   const s = clean(text);
   if(!s){ return; }
   // Deutsch?
@@ -215,6 +216,9 @@ function command(raw, viaButton){
   S.cmd.ok++;
   act(v, ft.t, tgt, topic);
 }
+// Kapitelende (Bericht) anbieten – auch wenn das Blatt geschlossen oder die Seite neu geladen wurde
+function askEnd(delay){ G.endAsked = Date.now(); later(() => { if(G.ch && G.ch.finish && !S.done[G.ch.id]) G.ch.finish(); }, delay || 900); }
+function endWaiting(){ return G.ch && G.ch.endFlag && F(G.ch.endFlag) && !S.done[G.ch.id] && !SHEET && Date.now() - (G.endAsked || 0) > 5000; }
 function suggestBtn(cmd){ return `<button class="sug" data-cmd="${esc(cmd)}">${esc(cmd)} ▶</button>`; }
 function fail(){
   G.fails++;
@@ -365,7 +369,7 @@ function buildAdv(isNew){
   setSceneImg(room().img);
   renderBag(); renderChips();
   if(isNew){ if(ch.onStart) ch.onStart(); showRoom(); if(room().enter) room().enter(); }
-  else { curLog().forEach(e => renderEntry(e)); later(() => { log.scrollTop = log.scrollHeight; }, 30); sys("Weiter geht's! Du bist in <b>" + room().name + "</b>. Tippe <b>look</b>, um dich umzusehen."); }
+  else { curLog().forEach(e => renderEntry(e)); later(() => { log.scrollTop = log.scrollHeight; }, 30); sys("Weiter geht's! Du bist in <b>" + room().name + "</b>. Tippe <b>look</b>, um dich umzusehen."); if(endWaiting()){ sys("📡 Control wartet noch auf deinen Bericht."); askEnd(1500); } }
 }
 function setSceneImg(img){
   const sc = document.getElementById("sceneimg"); if(!sc) return;

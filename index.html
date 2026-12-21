@@ -921,6 +921,7 @@ function command(raw, viaButton){
   if(G.busy) return;
   const text = String(raw || "").trim(); if(!text) return;
   out("cmd", text);
+  if(endWaiting()){ sys("📡 Control wartet noch auf deinen Bericht. Weiter geht's!"); askEnd(600); return; }
   const s = clean(text);
   if(!s){ return; }
   // Deutsch?
@@ -998,6 +999,9 @@ function command(raw, viaButton){
   S.cmd.ok++;
   act(v, ft.t, tgt, topic);
 }
+// Kapitelende (Bericht) anbieten – auch wenn das Blatt geschlossen oder die Seite neu geladen wurde
+function askEnd(delay){ G.endAsked = Date.now(); later(() => { if(G.ch && G.ch.finish && !S.done[G.ch.id]) G.ch.finish(); }, delay || 900); }
+function endWaiting(){ return G.ch && G.ch.endFlag && F(G.ch.endFlag) && !S.done[G.ch.id] && !SHEET && Date.now() - (G.endAsked || 0) > 5000; }
 function suggestBtn(cmd){ return `<button class="sug" data-cmd="${esc(cmd)}">${esc(cmd)} ▶</button>`; }
 function fail(){
   G.fails++;
@@ -1148,7 +1152,7 @@ function buildAdv(isNew){
   setSceneImg(room().img);
   renderBag(); renderChips();
   if(isNew){ if(ch.onStart) ch.onStart(); showRoom(); if(room().enter) room().enter(); }
-  else { curLog().forEach(e => renderEntry(e)); later(() => { log.scrollTop = log.scrollHeight; }, 30); sys("Weiter geht's! Du bist in <b>" + room().name + "</b>. Tippe <b>look</b>, um dich umzusehen."); }
+  else { curLog().forEach(e => renderEntry(e)); later(() => { log.scrollTop = log.scrollHeight; }, 30); sys("Weiter geht's! Du bist in <b>" + room().name + "</b>. Tippe <b>look</b>, um dich umzusehen."); if(endWaiting()){ sys("📡 Control wartet noch auf deinen Bericht."); askEnd(1500); } }
 }
 function setSceneImg(img){
   const sc = document.getElementById("sceneimg"); if(!sc) return;
@@ -1905,7 +1909,7 @@ const NIA_BLOG = {
 
 ITEMS.card.read = () => {
   say(`<div class="note">🐉 <i>Clever little agent! You found my first card. If you want to find me, follow the iron chains that cross the water. If I were you, I would hurry. Saturday is coming!</i><br>– R. D.</div>`);
-  if(!F("c1_card")){ setF("c1_card"); later(c1End, 1200); }
+  if(!F("c1_card")){ setF("c1_card"); askEnd(1200); }
 };
 
 function c1End(){
@@ -1931,7 +1935,7 @@ const REPORT_DEFS = {
 };
 
 CH.push({
-  id:1, short:"1 · Caernarfon", title:"Chapter 1 · The Eagle Tower", place:"Caernarfon", img:"h02-hostel", start:"hostel",
+  id:1, endFlag:"c1_card", finish:() => c1End(), short:"1 · Caernarfon", title:"Chapter 1 · The Eagle Tower", place:"Caernarfon", img:"h02-hostel", start:"hostel",
   intro:[
     ["control", "Good morning, Agent P. Welcome to North Wales! Your class trip starts today – and so does your mission."],
     ["control", "Someone who calls himself <b>Red Dragon</b> is sending strange messages. He wants to close Snowdon, the highest mountain in Wales."],
@@ -2098,10 +2102,10 @@ const OWEN_LETTER = {
 ITEMS.sticker.read = () => { say(`<div class="note">A little red dragon and numbers: <b>53.13 N, 4.41 W</b></div>`); if(!F("c2_coord")) later(() => cadi("Das sind Koordinaten! Gib sie in dein Tablet ein: <b>use tablet</b>"), 700); };
 ITEMS.bottle.read = () => readOwen();
 ITEMS.bottle.open = () => readOwen();
-ITEMS.receipt.read = () => { say(`<div class="note"><b>QUAY CAFÉ · CONWY</b><br>1 × tea · 1 × Welsh cake<br>Thursday, 4:15 pm<br><i>Thank you – croeso!</i></div>`); if(!F("c2_receipt_read")){ setF("c2_receipt_read"); later(c2End, 1000); } };
+ITEMS.receipt.read = () => { say(`<div class="note"><b>QUAY CAFÉ · CONWY</b><br>1 × tea · 1 × Welsh cake<br>Thursday, 4:15 pm<br><i>Thank you – croeso!</i></div>`); if(!F("c2_receipt_read")){ setF("c2_receipt_read"); askEnd(1000); } };
 
 CH.push({
-  id:2, short:"2 · Menai & Anglesey", title:"Chapter 2 · The Message in the Bottle", place:"Menai Bridge", img:"h05-menai-bridge", start:"bridge",
+  id:2, endFlag:"c2_receipt_read", finish:() => c2End(), short:"2 · Menai & Anglesey", title:"Chapter 2 · The Message in the Bottle", place:"Menai Bridge", img:"h05-menai-bridge", start:"bridge",
   intro:[
     ["control", "Good morning, Agent P. Your report was very helpful. Today your class goes to the island of <b>Anglesey</b>."],
     ["control", "Remember Red Dragon's card: <i>Follow the iron chains that cross the water.</i> The class bus stops at the Menai Suspension Bridge first. Keep your eyes open!"],
@@ -2245,7 +2249,7 @@ const NEWS = {
 };
 
 CH.push({
-  id:3, needs:["receipt"], short:"3 · Conwy", title:"Chapter 3 · The Secret Lab", place:"Conwy", img:"h07-conwy", start:"quay",
+  id:3, endFlag:"c3_end", finish:() => c3End(), needs:["receipt"], short:"3 · Conwy", title:"Chapter 3 · The Secret Lab", place:"Conwy", img:"h07-conwy", start:"quay",
   intro:[
     ["control", "Good morning, Agent P. Today your class visits <b>Conwy</b>, a medieval town with a castle and old town walls."],
     ["control", "Red Dragon had tea at the Quay Café on Thursday. Find out what the people there know."],
@@ -2333,7 +2337,7 @@ function joneTalk(){
   });
 }
 function c3Check(){
-  if(F("c3_waiter") && F("c3_paper") && F("c3_gadgets") && !F("c3_end")){ setF("c3_end"); later(c3End, 900); return; }
+  if(F("c3_waiter") && F("c3_paper") && F("c3_gadgets") && !F("c3_end")){ setF("c3_end"); askEnd(900); return; }
   const miss = [!F("c3_waiter") && "im Café den Kellner befragen", !F("c3_paper") && "die Zeitung im Café lesen", !F("c3_gadgets") && "die Gadgets von Mrs Jones holen"].filter(Boolean);
   if(miss.length) later(() => cadi("Noch zu tun: " + miss.join(", ") + "."), 1500);
 }
@@ -2388,7 +2392,7 @@ const NOTEBOOK = {label:"Dr Evans' notebook", title:"A page from a notebook",
   text:`<p><b>Mon:</b> Light test OK. Three lamps. People in Llanberis are worried – good!</p><p><b>Wed:</b> Met a boy with a dog on the Watkin Path. Did he hear me on the phone? If he tells anybody, I will have a problem.</p><p><b>Thu:</b> Tea in Conwy. Asked J. about storm machines – too many questions? Careful!</p><p><b>Fri:</b> Carry the case to the summit. <b>Saturday, 6 am: switch on.</b> If the storm is loud enough, they will close the mountain for months. Then Dinas Emrys will be mine – no tourists, no rubbish. Only the dragons and me.</p>`};
 
 CH.push({
-  id:4, needs:["torch", "drone", "rope"], short:"4 · Beddgelert", title:"Chapter 4 · The Dragons' Cave", place:"Beddgelert", img:"h09-beddgelert", start:"village",
+  id:4, endFlag:"c4_plan", finish:() => c4End(), needs:["torch", "drone", "rope"], short:"4 · Beddgelert", title:"Chapter 4 · The Dragons' Cave", place:"Beddgelert", img:"h09-beddgelert", start:"village",
   intro:[
     ["control", "Agent P., today is Friday. Your class visits the village of <b>Beddgelert</b> and the hill of <b>Dinas Emrys</b>."],
     ["control", "Dr Huw Evans works there. Talk to him – but don't tell him who you are. If he is Red Dragon, he must not know that we are watching him."],
@@ -2471,7 +2475,7 @@ CH.push({
 ITEMS.torch.use = () => { if(G.ch && G.ch.id === 4 && G.room === "path") lightUp(); else say("You switch on the night torch. Everything looks purple. Cool – but not useful here."); };
 ITEMS.plan.read = () => {
   say(`<div class="note">📐 <b>STORM MACHINE "Y DDRAIG"</b><br>Antenna – 12 metres · 3 red lamps · siren · fog machine<br>Start: <b>Saturday 6:00</b> · Summit of Snowdon<br>⚠️ <i>If this red cable is cut, the machine will stop.</i></div>`);
-  if(!F("c4_plan")){ setF("c4_plan"); later(c4End, 1300); }
+  if(!F("c4_plan")){ setF("c4_plan"); askEnd(1300); }
 };
 ITEMS.photo.read = () => say(`<div class="note">${NOTEBOOK.text}</div>`);
 function lightUp(){ if(F("c4_light")){ say("The torch is already on."); return; } setF("c4_light"); sfx("beep"); addPts(5); say("You switch on Mrs Jones' night torch. Suddenly you can see everything in purple light – a tunnel goes down into the hill!"); }

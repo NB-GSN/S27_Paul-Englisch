@@ -22,7 +22,7 @@ const NIA_BLOG = {
 
 ITEMS.card.read = () => {
   say(`<div class="note">🐉 <i>Clever little agent! You found my first card. If you want to find me, follow the iron chains that cross the water. If I were you, I would hurry. Saturday is coming!</i><br>– R. D.</div>`);
-  if(!F("c1_card")){ setF("c1_card"); later(c1End, 1200); }
+  if(!F("c1_card")){ setF("c1_card"); askEnd(1200); }
 };
 
 function c1End(){
@@ -48,7 +48,7 @@ const REPORT_DEFS = {
 };
 
 CH.push({
-  id:1, short:"1 · Caernarfon", title:"Chapter 1 · The Eagle Tower", place:"Caernarfon", img:"h02-hostel", start:"hostel",
+  id:1, endFlag:"c1_card", finish:() => c1End(), short:"1 · Caernarfon", title:"Chapter 1 · The Eagle Tower", place:"Caernarfon", img:"h02-hostel", start:"hostel",
   intro:[
     ["control", "Good morning, Agent P. Welcome to North Wales! Your class trip starts today – and so does your mission."],
     ["control", "Someone who calls himself <b>Red Dragon</b> is sending strange messages. He wants to close Snowdon, the highest mountain in Wales."],

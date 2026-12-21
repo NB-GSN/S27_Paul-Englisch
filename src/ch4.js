@@ -24,7 +24,7 @@ const NOTEBOOK = {label:"Dr Evans' notebook", title:"A page from a notebook",
   text:`<p><b>Mon:</b> Light test OK. Three lamps. People in Llanberis are worried – good!</p><p><b>Wed:</b> Met a boy with a dog on the Watkin Path. Did he hear me on the phone? If he tells anybody, I will have a problem.</p><p><b>Thu:</b> Tea in Conwy. Asked J. about storm machines – too many questions? Careful!</p><p><b>Fri:</b> Carry the case to the summit. <b>Saturday, 6 am: switch on.</b> If the storm is loud enough, they will close the mountain for months. Then Dinas Emrys will be mine – no tourists, no rubbish. Only the dragons and me.</p>`};
 
 CH.push({
-  id:4, needs:["torch", "drone", "rope"], short:"4 · Beddgelert", title:"Chapter 4 · The Dragons' Cave", place:"Beddgelert", img:"h09-beddgelert", start:"village",
+  id:4, endFlag:"c4_plan", finish:() => c4End(), needs:["torch", "drone", "rope"], short:"4 · Beddgelert", title:"Chapter 4 · The Dragons' Cave", place:"Beddgelert", img:"h09-beddgelert", start:"village",
   intro:[
     ["control", "Agent P., today is Friday. Your class visits the village of <b>Beddgelert</b> and the hill of <b>Dinas Emrys</b>."],
     ["control", "Dr Huw Evans works there. Talk to him – but don't tell him who you are. If he is Red Dragon, he must not know that we are watching him."],
@@ -107,7 +107,7 @@ CH.push({
 ITEMS.torch.use = () => { if(G.ch && G.ch.id === 4 && G.room === "path") lightUp(); else say("You switch on the night torch. Everything looks purple. Cool – but not useful here."); };
 ITEMS.plan.read = () => {
   say(`<div class="note">📐 <b>STORM MACHINE "Y DDRAIG"</b><br>Antenna – 12 metres · 3 red lamps · siren · fog machine<br>Start: <b>Saturday 6:00</b> · Summit of Snowdon<br>⚠️ <i>If this red cable is cut, the machine will stop.</i></div>`);
-  if(!F("c4_plan")){ setF("c4_plan"); later(c4End, 1300); }
+  if(!F("c4_plan")){ setF("c4_plan"); askEnd(1300); }
 };
 ITEMS.photo.read = () => say(`<div class="note">${NOTEBOOK.text}</div>`);
 function lightUp(){ if(F("c4_light")){ say("The torch is already on."); return; } setF("c4_light"); sfx("beep"); addPts(5); say("You switch on Mrs Jones' night torch. Suddenly you can see everything in purple light – a tunnel goes down into the hill!"); }

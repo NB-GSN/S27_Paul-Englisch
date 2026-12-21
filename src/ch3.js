@@ -23,7 +23,7 @@ const NEWS = {
 };
 
 CH.push({
-  id:3, needs:["receipt"], short:"3 · Conwy", title:"Chapter 3 · The Secret Lab", place:"Conwy", img:"h07-conwy", start:"quay",
+  id:3, endFlag:"c3_end", finish:() => c3End(), needs:["receipt"], short:"3 · Conwy", title:"Chapter 3 · The Secret Lab", place:"Conwy", img:"h07-conwy", start:"quay",
   intro:[
     ["control", "Good morning, Agent P. Today your class visits <b>Conwy</b>, a medieval town with a castle and old town walls."],
     ["control", "Red Dragon had tea at the Quay Café on Thursday. Find out what the people there know."],
@@ -111,7 +111,7 @@ function joneTalk(){
   });
 }
 function c3Check(){
-  if(F("c3_waiter") && F("c3_paper") && F("c3_gadgets") && !F("c3_end")){ setF("c3_end"); later(c3End, 900); return; }
+  if(F("c3_waiter") && F("c3_paper") && F("c3_gadgets") && !F("c3_end")){ setF("c3_end"); askEnd(900); return; }
   const miss = [!F("c3_waiter") && "im Café den Kellner befragen", !F("c3_paper") && "die Zeitung im Café lesen", !F("c3_gadgets") && "die Gadgets von Mrs Jones holen"].filter(Boolean);
   if(miss.length) later(() => cadi("Noch zu tun: " + miss.join(", ") + "."), 1500);
 }
